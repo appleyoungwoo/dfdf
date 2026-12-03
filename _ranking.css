@@ -1,0 +1,190 @@
+/* 레트로 랭킹 모달 */
+.ranking-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 12, 24, 0.76);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.ranking-modal.hidden { display: none; }
+
+.ranking-box {
+  background: #ded895;
+  border: 4px solid #543847;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  padding: 14px 16px;
+  min-width: 290px;
+  max-width: 360px;
+  width: 92vw;
+  color: #3d291a;
+}
+
+.ranking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Courier New", monospace;
+  font-size: 18px;
+  font-weight: 900;
+  color: #c75a1a;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid #b5ab6e;
+}
+
+.ranking-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.rank-tab {
+  background: #f4eeb8;
+  border: 2px solid #543847;
+  color: #543847;
+  padding: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rank-tab:hover {
+  background: #ffffff;
+}
+
+.rank-tab.active {
+  background: #e86101;
+  color: #ffffff;
+}
+
+.ranking-stats {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #5c4428;
+  text-align: center;
+  background: #cfc780;
+  border: 1px solid #9e9456;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+}
+.ranking-stats.hidden { display: none; }
+
+.ranking-list {
+  list-style: none;
+  padding: 0 2px 0 0;
+  margin: 0 0 10px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.ranking-list::-webkit-scrollbar {
+  width: 6px;
+}
+.ranking-list::-webkit-scrollbar-track {
+  background: #c7be7b;
+}
+.ranking-list::-webkit-scrollbar-thumb {
+  background: #543847;
+}
+
+.ranking-item {
+  display: grid;
+  grid-template-columns: 36px auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  background: #ece6a8;
+  border: 1.5px solid #b5ab6e;
+  font-size: 12.5px;
+  color: #3d291a;
+}
+
+.rank-1 {
+  background: #fae473;
+  border: 2px solid #9c6e14;
+}
+.rank-2 {
+  background: #e6e8e3;
+  border: 2px solid #7d858a;
+}
+.rank-3 {
+  background: #ebc59e;
+  border: 2px solid #8c5222;
+}
+
+.rank-recent {
+  outline: 2px solid #e86101;
+}
+
+.rank-medal {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+  color: #543847;
+}
+
+.rank-score {
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  font-size: 14.5px;
+  color: #2e1d0f;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rank-new-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  background: #e03e2d;
+  color: #ffffff;
+  padding: 1px 4px;
+}
+
+.rank-meta {
+  color: #5c4428;
+  font-weight: 700;
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.rank-date {
+  color: #7d6747;
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ranking-empty {
+  text-align: center;
+  color: #6b5435;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 20px 0;
+}
+.ranking-empty.hidden { display: none; }
+
+.ranking-clear-btn {
+  width: 100%;
+  padding: 7px;
+  border: 2px solid #543847;
+  background: #d98273;
+  color: #2e120d;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ranking-clear-btn:hover {
+  background: #e39588;
+}
+
+.ranking-clear-btn.confirming {
+  background: #c94a38;
+  color: #ffffff;
+}

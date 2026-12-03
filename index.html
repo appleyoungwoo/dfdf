@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>플래피 버드 (Flappy Bird)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="_ranking.css">
+</head>
+
+<body>
+  <div class="game-wrapper">
+    <!-- 상단 헤더 -->
+    <header class="game-header">
+      <div class="brand-badge">
+        <span class="brand-title">FLAPPY BIRD</span>
+      </div>
+      <div class="quick-tools">
+        <button id="rankingBtn" class="icon-btn" title="점수 랭킹">순위</button>
+        <button id="themeToggleBtn" class="icon-btn" title="낮/밤 전환">낮</button>
+        <button id="soundToggleBtn" class="icon-btn" title="소리 켜기/끄기">소리</button>
+      </div>
+    </header>
+
+    <!-- 캔버스 게임 화면 -->
+    <div class="canvas-container">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- 하단 설정 바 -->
+    <section class="controls-panel">
+      <div class="panel-row">
+        <span class="row-label">캐릭터</span>
+        <div class="btn-group" id="skinButtonGroup">
+          <button class="choice-btn skin-active" data-skin="classic">노랑새</button>
+          <button class="choice-btn" data-skin="blue">파랑새</button>
+          <button class="choice-btn" data-skin="pink">분홍새</button>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <span class="row-label">난이도</span>
+        <div class="btn-group" id="diffButtonGroup">
+          <button class="choice-btn diff-easy" data-diff="easy">쉬움</button>
+          <button class="choice-btn diff-normal active" data-diff="normal">보통</button>
+          <button class="choice-btn diff-hard" data-diff="hard">어려움</button>
+        </div>
+      </div>
+
+      <div class="instructions">
+        SPACE / 클릭 : 점프 · P : 일시정지
+      </div>
+    </section>
+  </div>
+
+  <!-- 랭킹 모달 -->
+  <div id="rankingModal" class="ranking-modal hidden" role="dialog" aria-modal="true" aria-labelledby="rankingTitle">
+    <div class="ranking-box">
+      <div class="ranking-header">
+        <span id="rankingTitle">HIGH SCORE</span>
+        <button id="rankingCloseBtn" class="icon-btn" aria-label="닫기">X</button>
+      </div>
+      <div class="ranking-tabs" id="rankingTabs">
+        <button class="rank-tab active" data-filter="all">전체</button>
+        <button class="rank-tab" data-filter="easy">쉬움</button>
+        <button class="rank-tab" data-filter="normal">보통</button>
+        <button class="rank-tab" data-filter="hard">어려움</button>
+      </div>
+      <div id="rankingStats" class="ranking-stats"></div>
+      <ol id="rankingList" class="ranking-list"></ol>
+      <div class="ranking-empty hidden" id="rankingEmpty">
+        아직 등록된 기록이 없습니다.
+      </div>
+      <button id="rankingClearBtn" class="ranking-clear-btn">기록 초기화</button>
+    </div>
+  </div>
+
+  <!-- 스크립트 로드 -->
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const playUiClick = () => {
+        if (window.sounds && window.sounds.playClick) window.sounds.playClick();
+      };
+
+      // 1. 소리 토글
+      const soundBtn = document.getElementById('soundToggleBtn');
+      if (window.sounds && window.sounds.muted) {
+        soundBtn.textContent = '음소거';
+        soundBtn.classList.add('is-off');
+      }
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.sounds) {
+          const isMuted = window.sounds.toggleMute();
+          soundBtn.textContent = isMuted ? '음소거' : '소리';
+          soundBtn.classList.toggle('is-off', isMuted);
+          if (!isMuted) playUiClick();
+        }
+      });
+
+      // 2. 낮/밤 토글
+      const themeBtn = document.getElementById('themeToggleBtn');
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playUiClick();
+        if (window.toggleTheme) {
+          const isNight = window.toggleTheme();
+          themeBtn.textContent = isNight ? '밤' : '낮';
+          themeBtn.classList.toggle('is-night', isNight);
+        }
+      });
+
+      // 3. 캐릭터 선택
+      const skinBtns = document.querySelectorAll('#skinButtonGroup button');
+      const savedSkin = localStorage.getItem('flappy_skin') || 'classic';
+      skinBtns.forEach(btn => {
+        if (btn.getAttribute('data-skin') === savedSkin) {
+          skinBtns.forEach(b => b.classList.remove('skin-active'));
+          btn.classList.add('skin-active');
+        }
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playUiClick();
+          skinBtns.forEach(b => b.classList.remove('skin-active'));
+          btn.classList.add('skin-active');
+          const skin = btn.getAttribute('data-skin');
+          if (window.setSkin) window.setSkin(skin);
+        });
+      });
+
+      // 4. 난이도 선택
+      const diffBtns = document.querySelectorAll('#diffButtonGroup button');
+      const savedDiff = localStorage.getItem('flappy_diff') || 'normal';
+      diffBtns.forEach(btn => {
+        if (btn.getAttribute('data-diff') === savedDiff) {
+          diffBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playUiClick();
+          diffBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const diff = btn.getAttribute('data-diff');
+          if (window.setDifficulty) window.setDifficulty(diff);
+        });
+      });
+
+      // 5. 랭킹 모달
+      const rankingModal = document.getElementById('rankingModal');
+      const rankingList = document.getElementById('rankingList');
+      const rankingEmpty = document.getElementById('rankingEmpty');
+      const rankingStats = document.getElementById('rankingStats');
+      const rankingTabs = document.querySelectorAll('#rankingTabs .rank-tab');
+      const clearBtn = document.getElementById('rankingClearBtn');
+      let currentFilter = 'all';
+      let clearConfirmTimer = null;
+      let isConfirmingClear = false;
+
+      const DIFF_ID_BY_NAME = { '쉬움': 'easy', '보통': 'normal', '어려움': 'hard' };
+
+      function resetClearButton() {
+        isConfirmingClear = false;
+        clearBtn.textContent = '기록 초기화';
+        clearBtn.classList.remove('confirming');
+        if (clearConfirmTimer) {
+          clearTimeout(clearConfirmTimer);
+          clearConfirmTimer = null;
+        }
+      }
+
+      function renderRanking() {
+        const raw = window.getRanking ? window.getRanking() : [];
+        const lastTs = window.getLastRunTimestamp ? window.getLastRunTimestamp() : 0;
+        const filtered = currentFilter === 'all'
+          ? raw
+          : raw.filter(item => (item.diffId || DIFF_ID_BY_NAME[item.diff]) === currentFilter);
+        const topTen = filtered.slice(0, 10);
+
+        rankingList.innerHTML = '';
+
+        if (filtered.length > 0) {
+          const best = filtered[0].score;
+          const avg = Math.round(filtered.reduce((sum, r) => sum + r.score, 0) / filtered.length);
+          rankingStats.textContent = `최고 ${best}점 / 평균 ${avg}점 (${topTen.length}건)`;
+          rankingStats.classList.remove('hidden');
+        } else {
+          rankingStats.classList.add('hidden');
+        }
+
+        if (topTen.length === 0) {
+          rankingList.classList.add('hidden');
+          rankingEmpty.classList.remove('hidden');
+        } else {
+          rankingList.classList.remove('hidden');
+          rankingEmpty.classList.add('hidden');
+          topTen.forEach((entry, i) => {
+            const li = document.createElement('li');
+            const isRecent = lastTs && entry.ts === lastTs;
+            li.className = 'ranking-item'
+              + (i === 0 ? ' rank-1' : i === 1 ? ' rank-2' : i === 2 ? ' rank-3' : '')
+              + (isRecent ? ' rank-recent' : '');
+            const rankLabel = `${i + 1}위`;
+            const recentTag = isRecent ? '<span class="rank-new-tag">NEW</span>' : '';
+            li.innerHTML = `<span class="rank-medal">${rankLabel}</span>
+              <span class="rank-score">${entry.score}점 ${recentTag}</span>
+              <span class="rank-meta">${entry.skin} · ${entry.diff}</span>
+              <span class="rank-date">${entry.date}</span>`;
+            rankingList.appendChild(li);
+          });
+        }
+      }
+
+      function openRanking() {
+        resetClearButton();
+        renderRanking();
+        rankingModal.classList.remove('hidden');
+      }
+
+      function closeRanking() {
+        resetClearButton();
+        rankingModal.classList.add('hidden');
+      }
+
+      rankingTabs.forEach(tab => {
+        tab.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playUiClick();
+          rankingTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentFilter = tab.getAttribute('data-filter');
+          renderRanking();
+        });
+      });
+
+      document.getElementById('rankingBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        playUiClick();
+        openRanking();
+      });
+
+      document.getElementById('rankingCloseBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        playUiClick();
+        closeRanking();
+      });
+
+      rankingModal.addEventListener('click', (e) => {
+        if (e.target === rankingModal) closeRanking();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape' && !rankingModal.classList.contains('hidden')) {
+          closeRanking();
+        }
+      });
+
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playUiClick();
+        if (!isConfirmingClear) {
+          isConfirmingClear = true;
+          clearBtn.textContent = '정말 초기화? (다시 클릭)';
+          clearBtn.classList.add('confirming');
+          clearConfirmTimer = setTimeout(resetClearButton, 3000);
+        } else {
+          if (window.clearRanking) window.clearRanking();
+          resetClearButton();
+          renderRanking();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

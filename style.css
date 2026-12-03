@@ -1,0 +1,208 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background-color: #262335;
+  color: #f8f4e3;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+.game-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 368px;
+}
+
+/* 상단 헤더 */
+.game-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2px;
+}
+
+.brand-title {
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: #f8d030;
+  text-shadow: 2px 2px 0 #543847;
+}
+
+.quick-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  background: #ded895;
+  border: 2px solid #543847;
+  color: #3d291a;
+  padding: 3px 9px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: #f2ebb3;
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+.icon-btn.is-off {
+  background: #b5ae7a;
+  color: #5c4b3b;
+}
+
+.icon-btn.is-night {
+  background: #334361;
+  color: #fff5b8;
+}
+
+/* 캔버스 액자 */
+.canvas-container {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  justify-content: center;
+  border: 4px solid #543847;
+  box-shadow: 0 0 0 2px #ded895, 0 8px 18px rgba(0, 0, 0, 0.45);
+  background: #4ec0ca;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  aspect-ratio: 360 / 600;
+  cursor: pointer;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+
+/* 하단 설정 바 */
+.controls-panel {
+  width: 100%;
+  max-width: 360px;
+  background: #ded895;
+  border: 3px solid #543847;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #3d291a;
+}
+
+.panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.row-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #543847;
+  white-space: nowrap;
+}
+
+.btn-group {
+  display: flex;
+  gap: 4px;
+}
+
+.choice-btn {
+  background: #f4eeb8;
+  border: 2px solid #543847;
+  color: #3d291a;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.choice-btn:hover {
+  background: #ffffff;
+}
+
+.choice-btn:active {
+  transform: translateY(1px);
+}
+
+.choice-btn.skin-active {
+  background: #f5c531;
+  color: #2e1d0f;
+}
+
+.choice-btn.active {
+  background: #3b78b8;
+  color: #ffffff;
+}
+
+.choice-btn.diff-easy.active {
+  background: #5ca62b;
+  color: #ffffff;
+}
+
+.choice-btn.diff-hard.active {
+  background: #c94a38;
+  color: #ffffff;
+}
+
+/* 안내 텍스트 */
+.instructions {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6b4c30;
+  text-align: center;
+  padding-top: 2px;
+  border-top: 1px solid #bfb671;
+}
+
+@media (max-width: 400px) {
+  body {
+    padding: 6px;
+  }
+  .choice-btn {
+    padding: 3px 8px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-height: 760px) {
+  .game-wrapper {
+    gap: 6px;
+  }
+  .canvas-container,
+  #gameCanvas,
+  .controls-panel {
+    max-width: 316px;
+  }
+  .controls-panel {
+    padding: 7px 9px;
+    gap: 5px;
+  }
+}
